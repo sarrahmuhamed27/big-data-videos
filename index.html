@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>فيديوهات Big Data Technologies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root{
+    --pink:#ff8fb8; --pink-deep:#e7548c; --pink-soft:#ffe3ee;
+    --lav:#b79ced; --lav-deep:#7c5cbf; --lav-soft:#ece4fb;
+    --mint:#5fd3b3; --mint-deep:#1f9d7a; --mint-soft:#dcf7ee;
+    --sky:#7ec8f7; --sky-soft:#e2f2fe;
+    --ink:#46304a; --ink-soft:#7d6484; --card:#fffafd;
+    --shadow:0 10px 30px rgba(190,110,160,.18);
+    --radius:22px;
+  }
+  html{ scroll-behavior:smooth; }
+  body{
+    font-family:"Tajawal",system-ui,sans-serif; color:var(--ink);
+    background:
+      radial-gradient(700px 420px at 90% -5%, #ffd6e8 0%, transparent 60%),
+      radial-gradient(650px 420px at 0% 10%, #e3d8ff 0%, transparent 60%),
+      radial-gradient(600px 500px at 50% 110%, #cdeedd 0%, transparent 60%),
+      linear-gradient(160deg,#fff3f8 0%,#f3edff 55%,#e9fbf3 100%);
+    min-height:100vh;
+    padding-bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 28px);
+  }
+  .wrap{ max-width:1180px; margin:0 auto; padding:22px 16px 0; }
+
+  /* ---------- header ---------- */
+  header{ text-align:center; padding:14px 6px 20px; }
+  .badge{
+    display:inline-flex; align-items:center; gap:8px; background:#fff; color:var(--pink-deep);
+    font-weight:800; font-size:.85rem; padding:7px 16px; border-radius:999px;
+    box-shadow:0 4px 14px rgba(231,84,140,.18); border:2px solid var(--pink-soft);
+  }
+  h1{
+    font-family:"Baloo Bhaijaan 2",sans-serif; font-weight:800;
+    font-size:clamp(1.9rem,5.5vw,3.1rem); line-height:1.25; margin-top:14px;
+    background:linear-gradient(90deg,var(--pink-deep),var(--lav-deep) 55%,var(--mint-deep));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  h1 .en{ direction:ltr; unicode-bidi:embed; }
+  .sub{ color:var(--ink-soft); font-size:clamp(.98rem,2.6vw,1.12rem); font-weight:500; margin-top:8px; line-height:1.8; }
+  .stats{ display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:16px; }
+  .stat{
+    background:rgba(255,255,255,.85); border-radius:16px; padding:9px 18px; font-weight:800;
+    box-shadow:0 4px 14px rgba(150,110,190,.14); font-size:.95rem;
+  }
+  .stat b{ font-family:"Baloo Bhaijaan 2",sans-serif; font-size:1.15rem; }
+  .stat.s1 b{color:var(--pink-deep)} .stat.s2 b{color:var(--lav-deep)} .stat.s3 b{color:var(--mint-deep)}
+
+  /* ---------- layout ---------- */
+  .layout{ display:grid; grid-template-columns:1fr; gap:20px; align-items:start; }
+  @media (min-width:920px){
+    .layout{ grid-template-columns:minmax(0,1.65fr) minmax(320px,1fr); }
+    .player-col{ position:sticky; top:16px; }
+  }
+
+  /* ---------- player ---------- */
+  .player-card{
+    background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:14px; border:2px solid #fff;
+  }
+  .video-shell{ position:relative; border-radius:16px; overflow:hidden; background:#2b1a33; aspect-ratio:16/9; }
+  video{ width:100%; height:100%; display:block; background:#2b1a33; object-fit:contain; }
+  video:fullscreen{ width:100%; height:100%; object-fit:contain; background:#000; }
+  video:-webkit-full-screen{ width:100%; height:100%; object-fit:contain; background:#000; }
+  .fs-btn{
+    position:absolute; top:12px; inset-inline-start:12px; z-index:6;
+    font-family:inherit; font-weight:800; font-size:1.08rem; cursor:pointer;
+    border:2.5px solid #fff; border-radius:999px; padding:14px 24px; min-height:56px;
+    background:linear-gradient(90deg,var(--pink-deep),var(--lav-deep)); color:#fff;
+    display:inline-flex; align-items:center; gap:8px;
+    box-shadow:0 8px 24px rgba(0,0,0,.45); transition:transform .15s, filter .15s;
+  }
+  .fs-btn:hover{ filter:brightness(1.12); }
+  .fs-btn:active{ transform:scale(.96); }
+  .btn-bigfs{
+    flex:1 1 100%; justify-content:center; font-size:1.08rem; padding:15px 22px; min-height:56px;
+    background:linear-gradient(90deg,var(--pink-deep),var(--lav-deep)); color:#fff;
+    box-shadow:0 8px 22px rgba(231,84,140,.4);
+  }
+  .theater-title,.rotate-hint{ display:none; }
+
+  /* ---------- theater mode (in-page fullscreen, no Fullscreen API needed) ---------- */
+  body.theater-on{ overflow:hidden; }
+  body.theater-on header, body.theater-on footer, body.theater-on .playlist-col, body.theater-on .chapters-card{ display:none; }
+  body.theater-on .video-shell{
+    position:fixed; inset:0; z-index:1000; width:100vw; height:100vh; height:100dvh;
+    border-radius:0; aspect-ratio:auto; background:#000;
+  }
+  body.theater-on video{ width:100%; height:100%; object-fit:contain; background:#000; }
+  body.theater-on .fs-btn{
+    top:calc(env(safe-area-inset-top,0px) + 14px); inset-inline-start:14px;
+    background:rgba(43,26,51,.85);
+  }
+  body.theater-on .theater-title{
+    display:block; position:absolute; top:calc(env(safe-area-inset-top,0px) + 18px);
+    inset-inline-end:16px; z-index:6; max-width:46vw; color:#fff; font-weight:800;
+    font-size:.88rem; line-height:1.55; text-align:end; text-shadow:0 2px 10px rgba(0,0,0,.8);
+  }
+  body.theater-on .theater-title .en{ direction:ltr; unicode-bidi:embed; }
+  @media (orientation:portrait){
+    body.theater-on .rotate-hint{
+      display:block; position:absolute; z-index:6; inset-inline:0; margin-inline:auto;
+      width:fit-content; max-width:92vw; text-align:center;
+      bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 72px);
+      background:rgba(43,26,51,.82); color:#fff; font-weight:800; font-size:.95rem;
+      padding:10px 20px; border-radius:999px; pointer-events:none;
+    }
+  }
+  .now{ padding:16px 6px 4px; }
+  .now-tag{
+    display:inline-block; font-size:.8rem; font-weight:800; color:#fff; padding:4px 12px;
+    border-radius:999px; background:linear-gradient(90deg,var(--pink),var(--lav));
+  }
+  .now h2{ font-family:"Baloo Bhaijaan 2",sans-serif; font-size:clamp(1.25rem,3.4vw,1.6rem); line-height:1.45; margin-top:9px; }
+  .now h2 .en{ direction:ltr; unicode-bidi:embed; color:var(--lav-deep); }
+  .now p{ color:var(--ink-soft); line-height:1.9; margin-top:6px; font-size:.99rem; }
+  .controls{ display:flex; flex-wrap:wrap; gap:9px; align-items:center; padding:14px 6px 6px; }
+  .btn{
+    font-family:inherit; font-weight:800; font-size:.95rem; cursor:pointer; border:none;
+    border-radius:999px; padding:11px 20px; min-height:44px; text-decoration:none;
+    display:inline-flex; align-items:center; gap:7px; transition:transform .15s, box-shadow .15s;
+  }
+  .btn:active{ transform:scale(.97); }
+  .btn-main{ background:linear-gradient(90deg,var(--pink),var(--lav)); color:#fff; box-shadow:0 6px 18px rgba(231,84,140,.35); }
+  .btn-ghost{ background:var(--lav-soft); color:var(--lav-deep); }
+  .btn-mint{ background:var(--mint-soft); color:var(--mint-deep); }
+  .btn:disabled{ opacity:.4; cursor:default; box-shadow:none; }
+  .speeds{ display:flex; gap:6px; align-items:center; margin-inline-start:auto; flex-wrap:wrap; }
+  .speeds span{ font-size:.85rem; font-weight:700; color:var(--ink-soft); }
+  .speed{
+    font-family:inherit; font-weight:800; font-size:.85rem; cursor:pointer; min-height:38px; min-width:48px;
+    border:2px solid var(--pink-soft); background:#fff; color:var(--ink-soft); border-radius:999px; padding:6px 12px;
+    direction:ltr;
+  }
+  .speed.on{ background:var(--pink); border-color:var(--pink); color:#fff; }
+  .auto-note{ font-size:.86rem; color:var(--ink-soft); padding:2px 6px 8px; font-weight:500; }
+
+  /* ---------- playlist ---------- */
+  .list-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:4px 4px 12px; }
+  .list-head h3{ font-family:"Baloo Bhaijaan 2",sans-serif; font-size:1.3rem; }
+  .list-head .count{ font-size:.85rem; font-weight:800; color:var(--pink-deep); background:var(--pink-soft); padding:5px 13px; border-radius:999px; white-space:nowrap; }
+  .playlist{ display:flex; flex-direction:column; gap:12px; }
+  .lec{
+    display:flex; gap:13px; width:100%; text-align:start; cursor:pointer; font-family:inherit;
+    background:var(--card); border:2.5px solid transparent; border-radius:18px; padding:11px;
+    box-shadow:0 5px 16px rgba(150,110,190,.12); transition:transform .15s, border-color .15s, box-shadow .15s;
+    align-items:center; color:var(--ink);
+  }
+  .lec:hover{ transform:translateY(-2px); }
+  .lec.active{ border-color:var(--pink); box-shadow:0 10px 24px rgba(231,84,140,.28); background:linear-gradient(120deg,#fff5fa,#f6f0ff); }
+  .thumb{ position:relative; flex:0 0 118px; border-radius:12px; overflow:hidden; aspect-ratio:16/9; background:#efe6f7; }
+  .thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .thumb .play{
+    position:absolute; inset:0; display:grid; place-items:center; background:rgba(70,35,80,.28);
+    color:#fff; font-size:1.25rem; opacity:0; transition:opacity .15s;
+  }
+  .lec:hover .play, .lec.active .play{ opacity:1; }
+  .thumb .dur{
+    position:absolute; bottom:5px; inset-inline-end:5px; background:rgba(43,26,51,.82); color:#fff;
+    font-size:.72rem; font-weight:800; padding:2px 8px; border-radius:7px; direction:ltr;
+  }
+  .lec-body{ flex:1; min-width:0; }
+  .lec-num{ font-size:.78rem; font-weight:800; }
+  .lec:nth-child(4n+1) .lec-num{color:var(--pink-deep)}
+  .lec:nth-child(4n+2) .lec-num{color:var(--lav-deep)}
+  .lec:nth-child(4n+3) .lec-num{color:var(--mint-deep)}
+  .lec:nth-child(4n+4) .lec-num{color:#2b8ac6}
+  .lec-title{ font-weight:800; font-size:1rem; line-height:1.5; margin-top:2px; }
+  .lec-title .en{ direction:ltr; unicode-bidi:embed; }
+  .lec-meta{ font-size:.83rem; color:var(--ink-soft); margin-top:3px; line-height:1.7; }
+  .eq{ display:none; gap:3px; align-items:flex-end; height:18px; flex:0 0 auto; padding-inline-end:4px; }
+  .lec.active.playing .eq{ display:flex; }
+  .eq i{ width:4px; border-radius:3px; background:linear-gradient(var(--pink),var(--lav)); animation:eq .7s ease-in-out infinite alternate; }
+  .eq i:nth-child(1){ height:60%; } .eq i:nth-child(2){ height:100%; animation-delay:.18s; } .eq i:nth-child(3){ height:45%; animation-delay:.36s; }
+  @keyframes eq{ from{ transform:scaleY(.4);} to{ transform:scaleY(1);} }
+  @media (prefers-reduced-motion:reduce){ .eq i{ animation:none; } html{scroll-behavior:auto;} }
+
+  footer{ text-align:center; color:var(--ink-soft); font-size:.9rem; font-weight:500; padding:30px 10px 6px; line-height:1.9; }
+
+  .toast{
+    position:fixed; bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 18px);
+    inset-inline:0; margin-inline:auto; width:fit-content; max-width:92vw; z-index:50;
+    background:#46304a; color:#fff; font-weight:800; font-size:.95rem; text-align:center;
+    padding:13px 24px; border-radius:999px; box-shadow:0 12px 30px rgba(70,48,74,.4);
+    opacity:0; pointer-events:none; transform:translateY(14px); transition:opacity .3s, transform .3s;
+  }
+  .toast.show{ opacity:1; transform:translateY(0); }
+
+  @media (max-width:520px){
+    .thumb{ flex-basis:104px; }
+    .speeds{ margin-inline-start:0; }
+    .btn{ padding:11px 16px; }
+  }
+
+  /* ---------- chapters ---------- */
+  .chapters-card{ background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); border:2px solid #fff; padding:16px; margin-top:18px; }
+  .chapters-card h3{ font-family:"Baloo Bhaijaan 2",sans-serif; font-size:1.25rem; }
+  .chapters-note{ color:var(--ink-soft); font-size:.9rem; line-height:1.8; margin:4px 0 12px; font-weight:500; }
+  .chapters{ display:flex; flex-direction:column; gap:8px; max-height:420px; overflow-y:auto; padding-inline-end:4px; }
+  .chap{ display:flex; align-items:center; gap:11px; width:100%; text-align:start; cursor:pointer; font-family:inherit;
+    background:#fff; border:2px solid var(--lav-soft); border-radius:14px; padding:10px 13px; color:var(--ink);
+    font-weight:700; font-size:.95rem; line-height:1.6; transition:border-color .15s, background .15s, transform .15s; }
+  .chap:hover{ border-color:var(--pink); transform:translateY(-1px); }
+  .chap.active{ background:linear-gradient(120deg,#fff5fa,#f6f0ff); border-color:var(--pink); }
+  .chap .ctime{ direction:ltr; unicode-bidi:embed; flex:0 0 auto; background:var(--pink-soft); color:var(--pink-deep);
+    font-weight:800; font-size:.82rem; padding:3px 10px; border-radius:999px; }
+  .chap .cslide{ flex:0 0 auto; color:var(--ink-soft); font-size:.8rem; font-weight:700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="badge">🎬 شرح مفصّل بالعامية المصرية</span>
+    <h1>فيديوهات <span class="en">Big Data Technologies</span></h1>
+    <p class="sub">المحاضرات كلها متشرحة سلايد سلايد بالعامية المصرية وبأمثلة عملية من الحياة تثبت في الدماغ،<br>اختار المحاضرة اللي عايزها واضغط عليها وهتشتغل على طول.</p>
+    <div class="stats">
+      <span class="stat s1"><b>9</b> فيديوهات</span>
+      <span class="stat s2"><b>292</b> سلايد</span>
+      <span class="stat s3">المدة كلها <b>5 ساعات و48 دقيقة</b></span>
+    </div>
+  </header>
+  <div class="layout">
+    <section class="player-col" id="playerCol">
+      <div class="player-card">
+        <div class="video-shell" id="videoShell">
+          <video id="player" controls playsinline preload="metadata" poster="assets/thumbs/lecture1-2.jpg"></video>
+          <button class="fs-btn" id="fsBtn" type="button" aria-pressed="false" aria-label="تكبير الفيديو لملء الشاشة">⛶ كبّر الفيديو</button>
+          <span class="theater-title" id="theaterTitle"></span>
+          <span class="rotate-hint">📱 لفّ الموبايل بالعرض عشان الفيديو يبقى أكبر</span>
+        </div>
+        <div class="now">
+          <span class="now-tag" id="nowTag">فيديو 1 من 9</span>
+          <h2 id="nowTitle"></h2>
+          <p id="nowDesc"></p>
+        </div>
+        <div class="controls">
+          <button class="btn btn-bigfs" id="bigFsBtn" type="button" aria-pressed="false">⛶ كبّر الفيديو لملء الشاشة</button>
+          <button class="btn btn-ghost" id="prevBtn" type="button">⏮ اللي قبلها</button>
+          <button class="btn btn-main" id="nextBtn" type="button">اللي بعدها ⏭</button>
+          <a class="btn btn-mint" id="dlBtn" href="#" download>⬇ نزّل الفيديو</a>
+          <div class="speeds" role="group" aria-label="سرعة التشغيل">
+            <span>السرعة:</span>
+            <button class="speed on" type="button" data-speed="1">1×</button>
+            <button class="speed" type="button" data-speed="1.25">1.25×</button>
+            <button class="speed" type="button" data-speed="1.5">1.5×</button>
+            <button class="speed" type="button" data-speed="2">2×</button>
+          </div>
+        </div>
+        <p class="auto-note">✨ لما الفيديو يخلص، المحاضرة اللي بعدها هتشتغل لوحدها.</p>
+      </div>
+      <div class="chapters-card">
+        <h3>🧭 فصول المحاضرة</h3>
+        <p class="chapters-note">اضغط على أي فصل والفيديو هينط لبدايته على طول ويشتغل.</p>
+        <div class="chapters" id="chapters"></div>
+      </div>
+    </section>
+    <section class="playlist-col">
+      <div class="list-head">
+        <h3>📚 قائمة المحاضرات</h3>
+        <span class="count">9 فيديوهات</span>
+      </div>
+      <div class="playlist" id="playlist"></div>
+    </section>
+  </div>
+  <footer>بالتوفيق في المذاكرة 🌸<br>ممكن تبعت الصفحة دي لأي حد بيذاكر المادة، الشرح عام وينفع الكل.</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+var LECTURES = [{"file": "lecture1-2", "num": "محاضرتين 1 و2", "en": "Introduction to the Course & Big Data", "meta": "31 سلايد · 35 دقيقة", "dur": "35:20", "desc": "البداية من الصفر: التعريف بالمادة وخطتها، وبعدين يعني إيه بيانات ضخمة أصلًا والتلاتة V، وأنماط المعالجة وماب ريديوس وسبارك وفلينك، ومعالجة التدفقات ويارن، ومقارنات قواعد البيانات التقليدية والجريد كومبيوتنج بهادوب، كلها بأمثلة من الحياة.", "chapters": [{"t": 0, "time": "00:00", "slide": 1, "title": "المحاضرة الأولى: التعريف بالمادة"}, {"t": 385, "time": "06:25", "slide": 7, "title": "ما هي البيانات الضخمة؟ التلاتة في"}, {"t": 663, "time": "11:03", "slide": 11, "title": "المحاضرة التانية: مقدمة في البيانات الضخمة"}, {"t": 865, "time": "14:25", "slide": 14, "title": "ماب ريديوس وسبارك وفلينك وأنماط المعالجة"}, {"t": 1287, "time": "21:27", "slide": 20, "title": "معالجة التدفقات ويارن"}, {"t": 1484, "time": "24:44", "slide": 23, "title": "ماب ريديوس ضد قواعد البيانات التقليدية"}, {"t": 1838, "time": "30:38", "slide": 28, "title": "هادوب ضد الجريد كومبيوتنج"}]}, {"file": "lecture3", "num": "محاضرة 3", "en": "MapReduce", "meta": "24 سلايد · 28 دقيقة", "dur": "28:46", "desc": "أول خطوة عملية: تعريف هادوب ومميزاته، وإطار ماب ريديوس والمابرز والشافل والريديوسرز، والكومباينر ومثال عد الكلمات ماشي خطوة خطوة، وتدفق البيانات وتقسيم المدخلات ومحلية البيانات، مع فخاخ الامتحان المشهورة.", "chapters": [{"t": 0, "time": "00:00", "slide": 1, "title": "البداية وتعريف هادوب"}, {"t": 212, "time": "03:32", "slide": 4, "title": "مميزات هادوب"}, {"t": 494, "time": "08:14", "slide": 8, "title": "إطار ماب ريديوس والمابرز"}, {"t": 708, "time": "11:48", "slide": 11, "title": "الشافل والريديوسرز"}, {"t": 929, "time": "15:29", "slide": 14, "title": "الكومباينر ومثال عد الكلمات"}, {"t": 1218, "time": "20:18", "slide": 18, "title": "تدفق البيانات وتقسيم المدخلات"}, {"t": 1429, "time": "23:49", "slide": 21, "title": "محلية البيانات"}]}, {"file": "lecture4", "num": "محاضرة 4", "en": "MapReduce: Input Formats & WordCount Code", "meta": "42 سلايد · 48 دقيقة", "dur": "48:37", "desc": "إزاي ماب ريديوس بيقرأ البيانات: InputFormat وInputSplit وRecordReader وأنواعهم، وSequenceFile ومشكلة الملفات الصغيرة، وكود WordCount كامل مابر وريديوسر ودرايفر، والـ Serialization وليه Writable، وسيناريو تحليل زيارات موقع بالكود.", "chapters": [{"t": 0, "time": "00:00", "slide": 1, "title": "مقدمة وخريطة المحاضرة"}, {"t": 60, "time": "01:00", "slide": 2, "title": "مين بيقرأ البيانات: InputFormat وInputSplit وRecordReader"}, {"t": 206, "time": "03:26", "slide": 4, "title": "جدول أنواع InputFormat وTextInputFormat"}, {"t": 487, "time": "08:07", "slide": 8, "title": "KeyValueTextInputFormat"}, {"t": 698, "time": "11:38", "slide": 11, "title": "NLineInputFormat"}, {"t": 905, "time": "15:05", "slide": 14, "title": "SequenceFile ومشكلة الملفات الصغيرة"}, {"t": 1453, "time": "24:13", "slide": 22, "title": "RecordReader وكود WordCount: الـ Mapper"}, {"t": 1667, "time": "27:47", "slide": 25, "title": "الـ Reducer والـ Driver"}, {"t": 1943, "time": "32:23", "slide": 29, "title": "Serialization وليه Writable"}, {"t": 2086, "time": "34:46", "slide": 31, "title": "إمتى Hadoop ينفع وإمتى لأ"}, {"t": 2158, "time": "35:58", "slide": 32, "title": "سيناريو تحليل زيارات موقع"}, {"t": 2633, "time": "43:53", "slide": 39, "title": "كود السيناريو والخلاصة"}]}, {"file": "lecture5", "num": "محاضرة 5", "en": "MapReduce: Side Data & Joins", "meta": "34 سلايد · 39 دقيقة", "dur": "39:21", "desc": "البيانات الجانبية وطريقتين لتوصيلها لكل التاسكس: الـ Job Configuration والـ Distributed Cache بأمثلة كود كاملة، وبعدين الـ Join في ماب ريديوس وخطوات وكود الـ Reduce-Side Join، والمقارنة بين الطرق وفخاخها.", "chapters": [{"t": 0, "time": "00:00", "slide": 1, "title": "مقدمة المحاضرة وخريطة الطريق"}, {"t": 60, "time": "01:00", "slide": 2, "title": "البيانات الجانبية وطريقتين لتوصيلها"}, {"t": 261, "time": "04:21", "slide": 5, "title": "مثال المدن المسموحة بالـ Job Configuration"}, {"t": 860, "time": "14:20", "slide": 14, "title": "الـ Distributed Cache"}, {"t": 1068, "time": "17:48", "slide": 17, "title": "مثال العملاء والمعاملات بالكاش"}, {"t": 1636, "time": "27:16", "slide": 25, "title": "الـ Join في MapReduce"}, {"t": 1844, "time": "30:44", "slide": 28, "title": "خطوات وكود الـ Reduce-Side Join"}]}, {"file": "lecture6", "num": "محاضرة 6", "en": "HDFS and YARN", "meta": "31 سلايد · 37 دقيقة", "dur": "37:36", "desc": "قلب هادوب: مكوناته وإتش دي إف إس للتخزين الموزع، وبعدين يارن لإدارة الموارد وطبقات الكلاستر ومعماريته والريسورس مانجر والسكيديولر والنود مانجر والكونتينر والأبليكيشن ماستر، وإزاي تطبيق بيشتغل في يارن ومزاياه.", "chapters": [{"t": 0, "time": "00:00", "slide": 1, "title": "مقدمة: التخزين وإدارة الموارد"}, {"t": 53, "time": "00:53", "slide": 2, "title": "مكونات هادوب وإتش دي إف إس"}, {"t": 510, "time": "08:30", "slide": 8, "title": "يارن وطبقات الكلاستر"}, {"t": 722, "time": "12:02", "slide": 11, "title": "معمارية يارن والريسورس مانجر"}, {"t": 1077, "time": "17:57", "slide": 16, "title": "السكيديولر وسياسات الجدولة"}, {"t": 1225, "time": "20:25", "slide": 18, "title": "النود مانجر والكونتينر والأبليكيشن ماستر"}, {"t": 1587, "time": "26:27", "slide": 23, "title": "تشغيل تطبيق في يارن"}, {"t": 1874, "time": "31:14", "slide": 27, "title": "مزايا يارن"}, {"t": 2028, "time": "33:48", "slide": 29, "title": "يارن مقابل ماب ريديوس واحد"}]}, {"file": "lecture7", "num": "محاضرة 7", "en": "Apache Hive", "meta": "46 سلايد · 53 دقيقة", "dur": "53:19", "desc": "قصة هايف في فيسبوك وليه اتعمل، وهايف قدام قواعد البيانات التقليدية، والتحديثات والمعاملات والفهارس والتحديث الخشن والدقيق وملفات الدلتا، وبدائل هايف، ومعماريته ومحرك التنفيذ والميتاستور بأنواعه، وجداول هايف المدارة والخارجية.", "chapters": [{"t": 0, "time": "00:00", "slide": 1, "title": "مقدمة وقصة هايف في فيسبوك"}, {"t": 203, "time": "03:23", "slide": 4, "title": "هايف قدام قواعد البيانات التقليدية"}, {"t": 418, "time": "06:58", "slide": 7, "title": "التحديثات والمعاملات والفهارس"}, {"t": 556, "time": "09:16", "slide": 9, "title": "التحديث الخشن والدقيق"}, {"t": 1015, "time": "16:55", "slide": 15, "title": "ليه التحديثات صعبة؟ والمثال العملي"}, {"t": 1419, "time": "23:39", "slide": 21, "title": "الحل الدقيق: ملفات الدلتا والمعاملات"}, {"t": 1901, "time": "31:41", "slide": 28, "title": "الدمج والقفل والمقارنة الختامية"}, {"t": 2032, "time": "33:52", "slide": 30, "title": "بدائل هايف: إمبالا وبريستو وسبارك"}, {"t": 2243, "time": "37:23", "slide": 33, "title": "معمارية هايف: العملاء والخدمات"}, {"t": 2582, "time": "43:02", "slide": 38, "title": "محرك التنفيذ والدرايفر والمترجم"}, {"t": 2782, "time": "46:22", "slide": 41, "title": "الميتاستور: مدمج ومحلي وبعيد"}, {"t": 3046, "time": "50:46", "slide": 45, "title": "جداول هايف: المدار والخارجي"}]}, {"file": "lecture8", "num": "محاضرة 8", "en": "Apache Hive II: Tables, Partitioning & Bucketing", "meta": "25 سلايد · 31 دقيقة", "dur": "31:21", "desc": "جداول هايف بالتفصيل: المدارة والخارجية والفرق بينهم عند الحذف، وأمر إنشاء الجدول وصيغ التخزين، والتقسيم Partitioning، والتجميع في دلاء Bucketing وتفعيله، والجمع بين التقنيتين، بأمثلة HiveQL مشروحة جزء جزء.", "chapters": [{"t": 0, "time": "00:00", "slide": 1, "title": "المقدمة وخريطة المحاضرة"}, {"t": 63, "time": "01:03", "slide": 2, "title": "جداول هايف: المدارة والخارجية"}, {"t": 442, "time": "07:22", "slide": 7, "title": "أمر إنشاء الجدول وصيغ التخزين"}, {"t": 838, "time": "13:58", "slide": 12, "title": "التقسيم Partitioning"}, {"t": 1279, "time": "21:19", "slide": 18, "title": "التجميع في دلاء Bucketing"}, {"t": 1579, "time": "26:19", "slide": 22, "title": "تفعيل الباكتنج والجمع بين التقنيتين"}]}, {"file": "lecture9", "num": "محاضرة 9", "en": "Spark", "meta": "32 سلايد · 34 دقيقة", "dur": "34:34", "desc": "يعني إيه سبارك وليه سريع، والمنظومة الموحدة ومكوناته كور وإس كيو إل وستريمنج وإم إل ليب وجراف إكس، ومدير الكلاستر وطبقات التخزين، والآر دي دي والتحويلات والأفعال والتقييم الكسول والتحويلات الضيقة والواسعة وجداولها.", "chapters": [{"t": 0, "time": "00:00", "slide": 1, "title": "يعني إيه سبارك وليه سريع"}, {"t": 336, "time": "05:36", "slide": 6, "title": "المنظومة الموحدة لسبارك"}, {"t": 593, "time": "09:53", "slide": 10, "title": "المكونات: كور وإس كيو إل وستريمنج وإم إل ليب وجراف إكس"}, {"t": 914, "time": "15:14", "slide": 15, "title": "مدير الكلاستر وطبقات التخزين"}, {"t": 1042, "time": "17:22", "slide": 17, "title": "الآر دي دي والتحويلات والأفعال"}, {"t": 1352, "time": "22:32", "slide": 22, "title": "التقييم الكسول والتحويلات الضيقة والواسعة"}, {"t": 1658, "time": "27:38", "slide": 27, "title": "جداول التحويلات"}, {"t": 1921, "time": "32:01", "slide": 31, "title": "جداول الأفعال والخلاصة"}]}, {"file": "lecture10", "num": "محاضرة 10", "en": "Spark II: Broadcast, DataFrame & SparkSession", "meta": "27 سلايد · 39 دقيقة", "dur": "39:07", "desc": "البرودكاست فاريابلز والأكيوموليتورز، وحفظ الآر دي دي ومستويات التخزين، والمقارنة الكاملة بين آر دي دي وداتا فريم وداتا سيت، ومعمارية سبارك وأوضاع النشر والدرايفر، وسبارك سيشن وسبارك كونتكست، وسبارك إس كيو إل وأوضاع الحفظ.", "chapters": [{"t": 0, "time": "00:00", "slide": 1, "title": "مقدمة وخريطة المحاضرة"}, {"t": 52, "time": "00:52", "slide": 2, "title": "البرودكاست فاريابلز"}, {"t": 237, "time": "03:57", "slide": 4, "title": "حفظ الآر دي دي ومستويات التخزين"}, {"t": 435, "time": "07:15", "slide": 6, "title": "آر دي دي وداتا فريم وداتا سيت"}, {"t": 685, "time": "11:25", "slide": 9, "title": "جداول المقارنة"}, {"t": 1054, "time": "17:34", "slide": 13, "title": "معمارية سبارك"}, {"t": 1398, "time": "23:18", "slide": 17, "title": "أوضاع النشر والدرايفر"}, {"t": 1661, "time": "27:41", "slide": 20, "title": "سبارك سيشن وسبارك كونتكست"}, {"t": 1995, "time": "33:15", "slide": 24, "title": "سبارك إس كيو إل وأوضاع الحفظ"}]}];
+var player=document.getElementById('player'), playlist=document.getElementById('playlist'),
+ nowTag=document.getElementById('nowTag'), nowTitle=document.getElementById('nowTitle'), nowDesc=document.getElementById('nowDesc'),
+ prevBtn=document.getElementById('prevBtn'), nextBtn=document.getElementById('nextBtn'), dlBtn=document.getElementById('dlBtn'),
+ toast=document.getElementById('toast'), chaptersBox=document.getElementById('chapters');
+var current=0, speed=1, toastTimer=null, chapBtns=[];
+function showToast(msg){ toast.textContent=msg; toast.classList.add('show'); clearTimeout(toastTimer);
+ toastTimer=setTimeout(function(){toast.classList.remove('show');},3400); }
+LECTURES.forEach(function(lec,i){
+ var b=document.createElement('button'); b.type='button'; b.className='lec';
+ b.setAttribute('aria-label','تشغيل '+lec.num+' '+lec.en);
+ b.innerHTML='<span class="thumb"><img src="assets/thumbs/'+lec.file+'.jpg" alt="" loading="lazy">'+
+  '<span class="play">▶</span><span class="dur">'+lec.dur+'</span></span>'+
+  '<span class="lec-body"><span class="lec-num">'+lec.num+'</span>'+
+  '<span class="lec-title" style="display:block"><span class="en">'+lec.en+'</span></span>'+
+  '<span class="lec-meta" style="display:block">'+lec.meta+'</span></span>'+
+  '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>';
+ b.addEventListener('click',function(){playLecture(i,true);});
+ playlist.appendChild(b);
+});
+var cards=playlist.querySelectorAll('.lec');
+function buildChapters(lec){
+ chaptersBox.innerHTML=''; chapBtns=[];
+ lec.chapters.forEach(function(ch){
+  var b=document.createElement('button'); b.type='button'; b.className='chap';
+  b.innerHTML='<span class="ctime">'+ch.time+'</span><span>'+ch.title+'</span><span class="cslide">سلايد '+ch.slide+'</span>';
+  b.addEventListener('click',function(){
+   function go(){ try{player.currentTime=ch.t;}catch(e){} var p=player.play(); if(p&&p.catch)p.catch(function(){}); }
+   if(player.readyState>=1) go();
+   else { player.addEventListener('loadedmetadata',go,{once:true}); player.load(); }
+   showToast('▶ '+ch.title+' · '+ch.time);
+  });
+  chaptersBox.appendChild(b); chapBtns.push(b);
+ });
+}
+function loadLecture(i){
+ current=i; var lec=LECTURES[i];
+ player.src='assets/'+lec.file+'.mp4'; player.poster='assets/thumbs/'+lec.file+'.jpg'; player.playbackRate=speed;
+ nowTag.textContent=lec.num+' · فيديو '+(i+1)+' من '+LECTURES.length;
+ nowTitle.innerHTML=lec.num+' — <span class="en">'+lec.en+'</span>';
+ document.getElementById('theaterTitle').innerHTML=lec.num+' — <span class="en">'+lec.en+'</span>';
+ nowDesc.textContent=lec.desc;
+ dlBtn.href='assets/'+lec.file+'.mp4'; dlBtn.setAttribute('download',lec.file+'.mp4');
+ prevBtn.disabled=(i===0); nextBtn.disabled=(i===LECTURES.length-1);
+ cards.forEach(function(c,j){c.classList.toggle('active',j===i); c.classList.remove('playing');});
+ buildChapters(lec);
+ document.title=lec.num+' — '+lec.en+' | Big Data Technologies';
+}
+function playLecture(i,scroll){
+ loadLecture(i); var p=player.play(); if(p&&p.catch)p.catch(function(){});
+ if(scroll&&window.innerWidth<920) document.getElementById('playerCol').scrollIntoView({behavior:'smooth',block:'start'});
+}
+prevBtn.addEventListener('click',function(){if(current>0)playLecture(current-1,false);});
+nextBtn.addEventListener('click',function(){if(current<LECTURES.length-1)playLecture(current+1,false);});
+player.addEventListener('ended',function(){
+ if(current<LECTURES.length-1){showToast('خلصت '+LECTURES[current].num+' 🎉 هنكمل بـ'+LECTURES[current+1].num); playLecture(current+1,false);}
+ else showToast('برافو! خلصت كل المحاضرات 🎓🌸');
+});
+player.addEventListener('play',function(){cards[current].classList.add('playing');});
+player.addEventListener('pause',function(){cards[current].classList.remove('playing');});
+player.addEventListener('timeupdate',function(){
+ var chs=LECTURES[current].chapters, idx=-1;
+ for(var k=0;k<chs.length;k++) if(player.currentTime>=chs[k].t) idx=k;
+ chapBtns.forEach(function(b,j){b.classList.toggle('active',j===idx);});
+});
+document.querySelectorAll('.speed').forEach(function(btn){
+ btn.addEventListener('click',function(){
+  speed=parseFloat(btn.getAttribute('data-speed')); player.playbackRate=speed;
+  document.querySelectorAll('.speed').forEach(function(b){b.classList.toggle('on',b===btn);});
+ });
+});
+var fsBtn=document.getElementById('fsBtn'), bigFsBtn=document.getElementById('bigFsBtn'),
+ videoShell=document.getElementById('videoShell'), theaterOn=false, wasNativeFullscreen=false;
+function setTheater(on){
+ theaterOn=on; document.body.classList.toggle('theater-on',on);
+ fsBtn.textContent=on?'✕ صغّر الفيديو':'⛶ كبّر الفيديو';
+ fsBtn.setAttribute('aria-pressed',on?'true':'false');
+ fsBtn.setAttribute('aria-label',on?'تصغير الفيديو والرجوع للصفحة':'تكبير الفيديو لملء الشاشة');
+ bigFsBtn.textContent=on?'✕ صغّر الفيديو':'⛶ كبّر الفيديو لملء الشاشة';
+ bigFsBtn.setAttribute('aria-pressed',on?'true':'false');
+}
+function tryNativeFullscreen(){
+ try{ var req=videoShell.requestFullscreen||videoShell.webkitRequestFullscreen;
+  if(req){var r=req.call(videoShell); if(r&&r.catch)r.catch(function(){});}
+  else if(player.webkitEnterFullscreen) player.webkitEnterFullscreen();
+ }catch(e){}
+}
+function toggleTheater(){
+ if(theaterOn){ setTheater(false);
+  try{ if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen();
+   else if(document.webkitFullscreenElement&&document.webkitExitFullscreen)document.webkitExitFullscreen(); }catch(e){}
+ } else { setTheater(true); tryNativeFullscreen(); }
+}
+fsBtn.addEventListener('click',toggleTheater);
+bigFsBtn.addEventListener('click',toggleTheater);
+function onFullscreenChange(){
+ var el=document.fullscreenElement||document.webkitFullscreenElement;
+ if(el) wasNativeFullscreen=true;
+ else if(wasNativeFullscreen){wasNativeFullscreen=false; if(theaterOn)setTheater(false);}
+}
+document.addEventListener('fullscreenchange',onFullscreenChange);
+document.addEventListener('webkitfullscreenchange',onFullscreenChange);
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&theaterOn&&!document.fullscreenElement)setTheater(false);});
+loadLecture(0);
+</script>
+</body>
+</html>
